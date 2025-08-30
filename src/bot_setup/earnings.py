@@ -7,7 +7,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 from utils.free_enforcer import FreeEnforcer
 
 from researcher.overview import overview_analysis
-from .utils import _uid
+from .bot_utils import _uid
 
 
 async def earnings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

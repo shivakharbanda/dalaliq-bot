@@ -11,7 +11,7 @@ VALID_COMMANDS = ["start", "help", "overview", "earnings"]
 import redis.asyncio as redis
 from utils.free_enforcer import FreeEnforcer
 
-from .utils import _uid, _uname, _parse_overview_args, _send_long
+from .bot_utils import _uid, _uname, _parse_overview_args, _send_long
 
 
 
