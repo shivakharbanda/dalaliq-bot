@@ -42,6 +42,7 @@ class Constants:
     OPENAI_API_KEY: str
     TAVILY_API_KEY: str
     EXA_API_KEY: str
+    SENTIMENT_API_BASE:str
 
     @classmethod
     def load(cls) -> "Constants":
@@ -55,6 +56,7 @@ class Constants:
             OPENAI_API_KEY=_get_env("OPENAI_API_KEY", required=True, cast=str),
             TAVILY_API_KEY=_get_env("TAVILY_API_KEY", required=True, cast=str),
             EXA_API_KEY=_get_env("EXA_API_KEY", required=True, cast=str),
+            SENTIMENT_API_BASE=_get_env("SENTIMENT_API_BASE", required=True, cast=str),
         )
 
 CONSTANTS = Constants.load()

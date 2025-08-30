@@ -2,13 +2,12 @@
 
 import logging
 from typing import Optional, List
+from datetime import datetime, timezone
 
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
-
 from utils.free_enforcer import FreeEnforcer
 from utils.constants import CONSTANTS
-
 from researcher.overview import overview_analysis
 from fund_manager.fund_manager import FundManagerAI
 
@@ -62,6 +61,15 @@ def _build_overview_summary(
     )
 
 
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _followup_key() -> str:
+    # context.user_data is already per-user; one key is enough
+    return "followup_mode"
+
+
 async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     q = update.callback_query
     await q.answer()
@@ -92,7 +100,6 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             InlineKeyboardButton("Sources", callback_data=f"ov:sources:{cached['symbol']}")
         ]]
 
-        # Send the RAW report; keyboard on LAST chunk. Do NOT re-send a summary.
         await _send_long_with_keyboard_to_chat(
             context,
             chat_id,
@@ -119,6 +126,51 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             reply_markup=InlineKeyboardMarkup(keyboard),
             disable_web_page_preview=True,
         )
+        return
+
+    elif action == "followup":
+        # Enter follow-up mode for this user
+        context.user_data[_followup_key()] = {"symbol": symbol, "ts": _now_iso()}
+        keyboard = [[InlineKeyboardButton("← Back to Analysis", callback_data=f"ov:back:{symbol}")]]
+        prompt = (
+            f"❓ **Ask me anything about {cached['company']} ({symbol})**\n\n"
+            "Examples:\n"
+            "• Should I buy/sell now?\n"
+            "• Biggest risks near-term?\n"
+            "• Compare with a peer\n"
+            "• Price target / catalysts\n\n"
+            "_Just type your question as a normal message._"
+        )
+        try:
+            await q.edit_message_text(prompt, reply_markup=InlineKeyboardMarkup(keyboard), disable_web_page_preview=True)
+        except Exception:
+            # Some markdowns may fail to edit; just send a new message
+            await _send_md_with_keyboard_chat(
+                context, chat_id, prompt, reply_markup=InlineKeyboardMarkup(keyboard), disable_web_page_preview=True
+            )
+        return
+
+    elif action == "back":
+        # Exit follow-up mode and show the per-user AI summary again
+        context.user_data.pop(_followup_key(), None)
+        ai = context.user_data.get(f"ai_summary_{symbol}")
+        if not ai:
+            await q.edit_message_text("Summary not found. Please run /overview again.")
+            return
+
+        keyboard = [[
+            InlineKeyboardButton("Full Report",   callback_data=f"ov:full:{symbol}"),
+            InlineKeyboardButton("Sources",       callback_data=f"ov:sources:{symbol}")
+        ],[
+            InlineKeyboardButton("❓ Ask Follow-up", callback_data=f"ov:followup:{symbol}")
+        ]]
+
+        # Use chunk-safe sender so the keyboard sits on the last chunk
+        await _send_md_with_keyboard_chat(
+            context, chat_id, ai, reply_markup=InlineKeyboardMarkup(keyboard), disable_web_page_preview=True
+        )
+        return
+
     else:
         await q.edit_message_text("Unsupported action.")
 
@@ -167,16 +219,103 @@ async def overview(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         metadata={"analysis_type": "overview", "retriever": cached.get("retriever", "exa")},
     )
 
+    # Persist per-user context for follow-ups
+    sym = cached["symbol"]
+    context.user_data[f"analysis_{sym}"] = cached
+    context.user_data[f"ai_summary_{sym}"] = ai_summary
+    context.user_data.pop(_followup_key(), None)  # reset any stale follow-up
+
     # Send summary with inline buttons; keyboard on LAST chunk
     keyboard = [
         [
-            InlineKeyboardButton("Full Report", callback_data=f"ov:full:{cached['symbol']}"),
-            InlineKeyboardButton("Sources", callback_data=f"ov:sources:{cached['symbol']}"),
+            InlineKeyboardButton("Full Report", callback_data=f"ov:full:{sym}"),
+            InlineKeyboardButton("Sources",     callback_data=f"ov:sources:{sym}"),
+        ],
+        [
+            InlineKeyboardButton("❓ Ask Follow-up", callback_data=f"ov:followup:{sym}")
         ]
     ]
     await _send_md_with_keyboard_update(
         update,
         ai_summary,
+        reply_markup=InlineKeyboardMarkup(keyboard),
+        disable_web_page_preview=True,
+    )
+
+
+# ---------- NEW: text handler for follow-up questions ----------
+
+async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """
+    If the user is in follow-up mode, answer their question using:
+      - shared RAW analysis (from Redis or cached per-user copy)
+      - previous AI summary (per-user)
+    Otherwise: ignore (or send a gentle hint).
+    """
+    text = (update.message.text or "").strip()
+    if not text or text.startswith("/"):
+        return
+
+    mode = context.user_data.get(_followup_key())
+    if not mode:
+        # Not in follow-up mode; you can choose to ignore or hint:
+        # await update.message.reply_text("Use /overview <company> to start an analysis.")
+        return
+
+    # Check expiry (1 hour)
+    try:
+        started = datetime.fromisoformat(mode["ts"])
+        if (datetime.now(timezone.utc) - started).total_seconds() > 3600:
+            context.user_data.pop(_followup_key(), None)
+            await update.message.reply_text("Follow-up session expired. Tap “Ask Follow-up” again.")
+            return
+    except Exception:
+        # If parsing fails, clear mode
+        context.user_data.pop(_followup_key(), None)
+        await update.message.reply_text("Follow-up session reset. Tap “Ask Follow-up” again.")
+        return
+
+    symbol = _norm_symbol(mode.get("symbol", ""))
+    if not symbol:
+        context.user_data.pop(_followup_key(), None)
+        await update.message.reply_text("Follow-up session invalid. Please run /overview again.")
+        return
+
+    # Load RAW + previous AI summary
+    raw = context.user_data.get(f"analysis_{symbol}") or await load_raw_analysis(context, symbol)
+    prev_ai = context.user_data.get(f"ai_summary_{symbol}")
+
+    if not raw or not prev_ai:
+        context.user_data.pop(_followup_key(), None)
+        await update.message.reply_text("Context not found. Please run /overview again.")
+        return
+
+    # Enrich the technical_analysis for FundManagerAI with previous AI and a hint
+    enriched = {
+        **raw,
+        "previous_ai_analysis": prev_ai,
+        "followup_context": f"This is a follow-up question about {symbol}. The user already received a detailed analysis."
+    }
+    metadata = {
+        "interaction_type": "followup_question",
+        "stock_symbol": symbol,
+        "has_technical_analysis": True,
+        "has_previous_context": True
+    }
+
+    # Call the fund manager
+    ai_answer = await fund_ai.generate_response(
+        user_id=str(_uid(update)),
+        user_query=text,
+        technical_analysis=enriched,
+        metadata=metadata
+    )
+
+    # Reply with back button (and optional quick links)
+    keyboard = [[InlineKeyboardButton("← Back to Analysis", callback_data=f"ov:back:{symbol}")]]
+    await _send_md_with_keyboard_update(
+        update,
+        ai_answer,
         reply_markup=InlineKeyboardMarkup(keyboard),
         disable_web_page_preview=True,
     )

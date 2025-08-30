@@ -6,7 +6,7 @@ from utils.constants import CONSTANTS
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-VALID_COMMANDS = ["start", "help", "overview", "earnings"]
+VALID_COMMANDS = ["start", "help", "overview", "earnings", "sentiment"]
 
 import redis.asyncio as redis
 from utils.free_enforcer import FreeEnforcer
@@ -53,6 +53,7 @@ async def post_init(app: Application):
         BotCommand("help", "List available commands"),
         BotCommand("overview", "Show overview"),
         BotCommand("earnings", "Show earnings"),
+        BotCommand("sentiment", "Perform Sentimental Analysis"),
     ])
 
 async def post_shutdown(app: Application):
