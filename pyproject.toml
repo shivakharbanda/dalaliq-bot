@@ -10,6 +10,9 @@ python = "^3.11"
 python-telegram-bot = "^22.3"
 python-dotenv = "^1.1.1"
 redis = "^6.4.0"
+gpt-researcher = "0.12.3"
+langchain-mcp-adapters = "^0.1.9"
+telegramify-markdown = "^0.5.1"
 
 
 [build-system]

@@ -1,4 +1,4 @@
-# constants.py
+# utils/constants.py
 import os
 from dataclasses import dataclass
 
@@ -38,6 +38,10 @@ class Constants:
     RATE_BURST: int           # token bucket size
     RATE_PER_MIN: float       # tokens refilled per minute
     KEY_PREFIX: str
+    # API keys for research stack
+    OPENAI_API_KEY: str
+    TAVILY_API_KEY: str
+    EXA_API_KEY: str
 
     @classmethod
     def load(cls) -> "Constants":
@@ -48,6 +52,9 @@ class Constants:
             RATE_BURST=_get_env("RATE_BURST", default="3", cast=int),
             RATE_PER_MIN=_get_env("RATE_PER_MIN", default="1.0", cast=float),
             KEY_PREFIX=_get_env("KEY_PREFIX", default="tgsvc", cast=str),
+            OPENAI_API_KEY=_get_env("OPENAI_API_KEY", required=True, cast=str),
+            TAVILY_API_KEY=_get_env("TAVILY_API_KEY", required=True, cast=str),
+            EXA_API_KEY=_get_env("EXA_API_KEY", required=True, cast=str),
         )
 
 CONSTANTS = Constants.load()

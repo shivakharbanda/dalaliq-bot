@@ -1,0 +1,9 @@
+{
+  "llm_provider": "openai",
+  "fast_llm_model": "gpt-4o-mini", 
+  "smart_llm_model": "gpt-4o-mini",
+  "retriever": "exa",
+  "temperature": 0.4,
+  "max_iterations": 3,
+  "agent_role": "Finance Research Analyst"
+}
