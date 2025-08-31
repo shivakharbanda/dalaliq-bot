@@ -19,6 +19,7 @@ class EnhancedStockResearcher:
         os.environ["OPENAI_API_KEY"] = CONSTANTS.OPENAI_API_KEY
         os.environ["TAVILY_API_KEY"] = CONSTANTS.TAVILY_API_KEY
         os.environ["EXA_API_KEY"] = CONSTANTS.EXA_API_KEY
+        os.environ["GEMINI_API_KEY"] = CONSTANTS.GEMINI_API_KEY
         
         # Validation settings
         self.min_sources = 3  # Minimum sources for reliable data

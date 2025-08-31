@@ -43,6 +43,8 @@ class Constants:
     TAVILY_API_KEY: str
     EXA_API_KEY: str
     SENTIMENT_API_BASE:str
+    GEMINI_API_KEY:str
+    GOOGLE_API_KEY:str
 
     @classmethod
     def load(cls) -> "Constants":
@@ -53,10 +55,12 @@ class Constants:
             RATE_BURST=_get_env("RATE_BURST", default="3", cast=int),
             RATE_PER_MIN=_get_env("RATE_PER_MIN", default="1.0", cast=float),
             KEY_PREFIX=_get_env("KEY_PREFIX", default="tgsvc", cast=str),
-            OPENAI_API_KEY=_get_env("OPENAI_API_KEY", required=True, cast=str),
+            OPENAI_API_KEY=_get_env("OPENAI_API_KEY", required=False, cast=str),
             TAVILY_API_KEY=_get_env("TAVILY_API_KEY", required=True, cast=str),
             EXA_API_KEY=_get_env("EXA_API_KEY", required=True, cast=str),
             SENTIMENT_API_BASE=_get_env("SENTIMENT_API_BASE", required=True, cast=str),
+            GEMINI_API_KEY = _get_env("GEMINI_API_KEY", required=True, cast=str),
+            GOOGLE_API_KEY = _get_env("GOOGLE_API_KEY", required=True, cast=str),
         )
 
 CONSTANTS = Constants.load()

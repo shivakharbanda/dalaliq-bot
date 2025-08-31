@@ -4,8 +4,6 @@ Core fund manager AI engine for conversational financial advice
 import logging
 from typing import Dict, List, Optional, Any
 import json
-
-from openai import AsyncOpenAI
 from memory.memory_manager import ConversationMemoryManager
 from .smart_profiler import AIUserProfiler
 from .prompts import (
@@ -15,19 +13,16 @@ from .prompts import (
 
 from utils.constants import CONSTANTS
 
+from utils.llm import get_llm_resp
+
 logger = logging.getLogger(__name__)
 
 class FundManagerAI:
     """AI-powered fund manager for personalized investment advice"""
     
     def __init__(self, openai_api_key: Optional[str] = None):
-        self.openai_api_key = CONSTANTS.OPENAI_API_KEY
-        if not self.openai_api_key:
-            raise ValueError("OPENAI_API_KEY environment variable is required")
-            
-        self.client = AsyncOpenAI(api_key=self.openai_api_key)
         self.memory_manager = ConversationMemoryManager()
-        self.user_profiler = AIUserProfiler(self.memory_manager, self.openai_api_key)
+        self.user_profiler = AIUserProfiler(self.memory_manager)
         
         # Configuration
         self.model = "gpt-4-turbo-preview"
@@ -55,19 +50,14 @@ class FundManagerAI:
             enhanced_prompt = await self._create_intelligent_prompt(
                 user_query, technical_analysis, user_insights_context, user_context
             )
-            
-            # Generate AI response
-            response = await self.client.chat.completions.create(
-                model=self.model,
-                messages=[
+            messages=[
                     {"role": "system", "content": await self._create_personalized_system_prompt(user_insights_context)},
                     {"role": "user", "content": enhanced_prompt}
-                ],
-                max_tokens=self.max_tokens,
-                temperature=self.temperature
-            )
+                ]
+            # Generate AI response
+            response = await get_llm_resp(messages)
             
-            ai_response = response.choices[0].message.content
+            ai_response = response
             
             # Add intelligent suggestions based on user profile
             ai_response = await self._enhance_response_with_intelligence(
@@ -117,18 +107,13 @@ class FundManagerAI:
             
             Format: 1-2 sentences with key signal and risk warning.
             """
-            
-            response = await self.client.chat.completions.create(
-                model=self.model,
-                messages=[
+            messages=[
                     {"role": "system", "content": FUND_MANAGER_SYSTEM_PROMPT},
                     {"role": "user", "content": quick_prompt}
-                ],
-                max_tokens=200,
-                temperature=0.5
-            )
+                ]
+            response = await get_llm_resp(messages=messages)
             
-            return response.choices[0].message.content
+            return response
             
         except Exception as e:
             logger.error(f"Error generating quick analysis for {symbol}: {e}")
@@ -157,18 +142,13 @@ class FundManagerAI:
                 and ask about their investment interests or experience.
                 Keep it friendly and approachable (2-3 sentences).
                 """
-            
-            response = await self.client.chat.completions.create(
-                model=self.model,
-                messages=[
+            messages=[
                     {"role": "system", "content": FUND_MANAGER_SYSTEM_PROMPT},
                     {"role": "user", "content": greeting_prompt}
-                ],
-                max_tokens=150,
-                temperature=0.8
-            )
+                ]
+            response = await get_llm_resp(messages=messages)
             
-            greeting_response = response.choices[0].message.content
+            greeting_response = response
             
             # Save greeting interaction
             await self.memory_manager.add_conversation(
@@ -196,18 +176,13 @@ class FundManagerAI:
             
             Include practical application in Indian markets where relevant.
             """
-            
-            response = await self.client.chat.completions.create(
-                model=self.model,
-                messages=[
+            messages=[
                     {"role": "system", "content": FUND_MANAGER_SYSTEM_PROMPT},
                     {"role": "user", "content": explain_prompt}
-                ],
-                max_tokens=500,
-                temperature=0.6
-            )
+                ]
+            response = await get_llm_resp(messages)
             
-            explanation = response.choices[0].message.content
+            explanation = response
             
             await self.memory_manager.add_conversation(
                 user_id, f"Explain {concept}", explanation, 

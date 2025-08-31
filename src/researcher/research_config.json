@@ -1,7 +1,7 @@
 {
-  "llm_provider": "openai",
-  "fast_llm_model": "gpt-4o-mini", 
-  "smart_llm_model": "gpt-4o-mini",
+  "llm_provider": "google_genai",
+  "fast_llm_model": "gemini-2.5-flash", 
+  "smart_llm_model": "gemini-2.5-pro",
   "retriever": "exa",
   "temperature": 0.4,
   "max_iterations": 3,

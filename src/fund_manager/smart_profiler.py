@@ -7,8 +7,9 @@ from typing import Dict, List, Any
 from datetime import datetime
 from dataclasses import dataclass
 
-from openai import AsyncOpenAI
 from memory.memory_manager import ConversationMemoryManager
+
+from utils.llm import get_llm_resp
 
 logger = logging.getLogger(__name__)
 
@@ -27,9 +28,8 @@ class UserInsights:
 class AIUserProfiler:
     """AI-powered user profiling system that learns from conversations"""
     
-    def __init__(self, memory_manager: ConversationMemoryManager, openai_api_key: str):
+    def __init__(self, memory_manager: ConversationMemoryManager):
         self.memory_manager = memory_manager
-        self.client = AsyncOpenAI(api_key=openai_api_key)
         self.user_insights_cache: Dict[str, UserInsights] = {}
         
     async def analyze_user_from_conversations(self, user_id: str) -> UserInsights:
@@ -59,19 +59,16 @@ class AIUserProfiler:
             
             # Use AI to analyze the user
             analysis_prompt = self._create_analysis_prompt(user_messages)
-            
-            response = await self.client.chat.completions.create(
-                model="gpt-4o-mini",
-                messages=[
+
+            messages=[
                     {"role": "system", "content": "You are an expert financial psychologist who analyzes investor behavior and preferences from conversation patterns."},
                     {"role": "user", "content": analysis_prompt}
-                ],
-                temperature=0.3,
-                max_tokens=1000
-            )
+                ]
+            
+            response = await get_llm_resp(messages)
             
             # Parse AI response
-            insights = self._parse_ai_analysis(response.choices[0].message.content, user_id)
+            insights = self._parse_ai_analysis(response, user_id)
             
             # Cache the results
             self.user_insights_cache[user_id] = insights
@@ -287,18 +284,13 @@ Format: ["suggestion 1", "suggestion 2"]
 
 Do not include any other text or explanation.
 """
-            
-            response = await self.client.chat.completions.create(
-                model="gpt-4o-mini",
-                messages=[
+            messages=[
                     {"role": "system", "content": "You respond with only JSON arrays of investment suggestions. No other text."},
                     {"role": "user", "content": suggestion_prompt}
-                ],
-                temperature=0.3,
-                max_tokens=150
-            )
+                ]
+            response = await get_llm_resp(messages)
             
-            suggestions_text = response.choices[0].message.content.strip()
+            suggestions_text = response.strip()
             
             # Clean up response - remove any markdown formatting
             if suggestions_text.startswith("```json"):
@@ -398,18 +390,13 @@ Analysis Confidence: {simplified_profile['confidence']:.1f}/1.0
 Write a professional summary describing this investor's style, knowledge level, and key characteristics.
 Focus on their strengths and preferences. Keep it positive and constructive.
 """
-            
-            response = await self.client.chat.completions.create(
-                model="gpt-4o-mini",
-                messages=[
+            messages=[
                     {"role": "system", "content": "You write brief, professional investor profile summaries. Be positive and constructive."},
                     {"role": "user", "content": summary_prompt}
-                ],
-                temperature=0.4,
-                max_tokens=120
-            )
+                ]
+            response = await get_llm_resp(messages)
             
-            ai_summary = response.choices[0].message.content.strip()
+            ai_summary = response.strip()
             
             # Validate the response isn't empty or too short
             if len(ai_summary) > 20:
