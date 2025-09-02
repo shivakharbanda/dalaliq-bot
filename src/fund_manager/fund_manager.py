@@ -4,16 +4,16 @@ Core fund manager AI engine for conversational financial advice
 import logging
 from typing import Dict, List, Optional, Any
 import json
-from memory.memory_manager import ConversationMemoryManager
+from src.memory.memory_manager import ConversationMemoryManager
 from .smart_profiler import AIUserProfiler
 from .prompts import (
     FUND_MANAGER_SYSTEM_PROMPT, 
     EDUCATIONAL_SNIPPETS,
 )
 
-from utils.constants import CONSTANTS
+from src.utils.constants import CONSTANTS
 
-from utils.llm import get_llm_resp
+from src.utils.llm import get_llm_resp
 
 logger = logging.getLogger(__name__)
 

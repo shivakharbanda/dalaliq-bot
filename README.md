@@ -63,10 +63,10 @@ docker-compose up redis -d
 ### 5. Run the Bot
 ```bash
 # Using Poetry
-poetry run python -m src.bot_setup.main
+poetry run python src/bot.py
 
 # Or directly
-python -m src.bot_setup.main
+python src/bot.py
 ```
 
 ## ⚙️ Configuration
@@ -228,7 +228,7 @@ docker run -d \
 
 4. **Run in Development Mode**
    ```bash
-   poetry run python -m src.bot_setup.main
+   poetry run python src/bot.py
    ```
 
 ### Code Structure Guidelines

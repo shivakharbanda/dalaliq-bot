@@ -4,9 +4,9 @@ from telegram.ext import ContextTypes
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-from utils.free_enforcer import FreeEnforcer
+from src.utils.free_enforcer import FreeEnforcer
 
-from researcher.overview import overview_analysis
+from src.researcher.overview import overview_analysis
 from .bot_utils import _uid
 
 

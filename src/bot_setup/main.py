@@ -4,7 +4,7 @@ from telegram.ext import (
     CommandHandler, CallbackQueryHandler, MessageHandler
 )
 
-from utils.constants import CONSTANTS
+from src.utils.constants import CONSTANTS
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 

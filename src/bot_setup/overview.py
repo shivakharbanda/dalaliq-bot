@@ -6,10 +6,10 @@ from datetime import datetime, timezone
 
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
-from utils.free_enforcer import FreeEnforcer
-from utils.constants import CONSTANTS
-from researcher.overview import overview_analysis
-from fund_manager.fund_manager import FundManagerAI
+from src.utils.free_enforcer import FreeEnforcer
+from src.utils.constants import CONSTANTS
+from src.researcher.overview import overview_analysis
+from src.fund_manager.fund_manager import FundManagerAI
 
 from .bot_utils import (
     _uid,
