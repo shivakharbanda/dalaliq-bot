@@ -10,7 +10,7 @@ from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
 from telegram.constants import ParseMode
 
-from utils.constants import CONSTANTS
+from src.utils.constants import CONSTANTS
 from .bot_utils import _send_long
 import telegramify_markdown
 

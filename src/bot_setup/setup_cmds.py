@@ -2,14 +2,14 @@ import logging
 import difflib
 from telegram import Update, BotCommand
 from telegram.ext import Application, ContextTypes
-from utils.constants import CONSTANTS
+from src.utils.constants import CONSTANTS
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
 VALID_COMMANDS = ["start", "help", "overview", "earnings", "sentiment"]
 
 import redis.asyncio as redis
-from utils.free_enforcer import FreeEnforcer
+from src.utils.free_enforcer import FreeEnforcer
 
 from .bot_utils import _uid, _uname, _parse_overview_args, _send_long
 

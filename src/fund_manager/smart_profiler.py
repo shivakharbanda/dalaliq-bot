@@ -7,9 +7,9 @@ from typing import Dict, List, Any
 from datetime import datetime
 from dataclasses import dataclass
 
-from memory.memory_manager import ConversationMemoryManager
+from src.memory.memory_manager import ConversationMemoryManager
 
-from utils.llm import get_llm_resp
+from src.utils.llm import get_llm_resp
 
 logger = logging.getLogger(__name__)
 
