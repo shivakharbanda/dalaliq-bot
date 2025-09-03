@@ -46,6 +46,8 @@ class Constants:
     GEMINI_API_KEY:str
     GOOGLE_API_KEY:str
 
+    LANGGRAPH_URL:str
+
     @classmethod
     def load(cls) -> "Constants":
         return cls(
@@ -61,6 +63,7 @@ class Constants:
             SENTIMENT_API_BASE=_get_env("SENTIMENT_API_BASE", required=True, cast=str),
             GEMINI_API_KEY = _get_env("GEMINI_API_KEY", required=True, cast=str),
             GOOGLE_API_KEY = _get_env("GOOGLE_API_KEY", required=True, cast=str),
+            LANGGRAPH_URL = _get_env("LANGGRAPH_URL", required=True, cast=str),
         )
 
 CONSTANTS = Constants.load()

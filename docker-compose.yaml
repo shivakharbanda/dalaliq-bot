@@ -34,6 +34,7 @@ services:
       - SMART_LLM=${SMART_LLM:-google_genai:gemini-1.5-pro}
       - STRATEGIC_LLM=${STRATEGIC_LLM:-google_genai:gemini-1.5-pro}
       - EMBEDDING=${EMBEDDING:-google_genai:models/text-embedding-004}
+      - LANGGRAPH_URL=${LANGGRAPH_URL}
     depends_on:
       - redis
     restart: unless-stopped

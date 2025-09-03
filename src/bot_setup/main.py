@@ -16,6 +16,10 @@ from .overview import overview, on_callback, handle_text_message
 from .earnings import earnings
 
 from .sentiment import sentiment_command,sentiment_on_callback
+
+from .research import research
+
+# inside build_app()
 def main() -> None:
     app = Application.builder().token(CONSTANTS.BOT_TOKEN).post_init(post_init).post_shutdown(post_shutdown).build()
     app.add_handler(CommandHandler("start", start))
@@ -27,6 +31,8 @@ def main() -> None:
 
     app.add_handler(CommandHandler("sentiment", sentiment_command))  
     app.add_handler(CallbackQueryHandler(sentiment_on_callback, pattern=r"^sent:"))  
+    
+    app.add_handler(CommandHandler("research", research))
 
     app.add_handler(MessageHandler(filters.COMMAND, unknown_command)) 
     app.add_handler(CallbackQueryHandler(on_callback)) 
