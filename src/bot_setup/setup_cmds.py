@@ -25,8 +25,10 @@ async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "Available commands:\n"
         "/start - greet\n"
         "/help - show this message\n"
-        "/overview - show overview\n"
-        "/earnings - show earnings"
+        "/overview <company> [SYMBOL] - show overview\n"
+        "/earnings <SYMBOL> - upcoming & recent earnings\n"
+        "/sentiment <SYMBOL> - quick sentiment snapshot\n"
+        "/research <question> - web research via agent"
     )
     
 async def unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -54,6 +56,7 @@ async def post_init(app: Application):
         BotCommand("overview", "Show overview"),
         BotCommand("earnings", "Show earnings"),
         BotCommand("sentiment", "Perform Sentimental Analysis"),
+        BotCommand("research", "Run web research agent"),
     ])
 
 async def post_shutdown(app: Application):
